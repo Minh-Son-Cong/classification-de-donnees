@@ -1,4 +1,48 @@
 package fr.univlille.sae302.view;
 
-public class NuageDePoints {
+import fr.univlille.sae302.model.JeuDeDonnees;
+import javafx.scene.Scene;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.ScatterChart;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
+import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
+
+public class NuageDePoints extends Stage {
+    protected ScatterChart<Number, Number> nuage;
+    protected XYChart.Series<Number, Number> serie;
+    public NuageDePoints(JeuDeDonnees modele){
+        Button idontknow = new Button("...");
+        Button charger = selecteurFichier(modele);
+
+
+        VBox vb = new VBox(charger);
+        Scene sc = new Scene(vb);
+        this.setTitle("Resultats de la classification");
+        this.show();
+    }
+    protected ScatterChart<?, ?> creerNuage(JeuDeDonnees modele){
+        NumberAxis xaxis = new NumberAxis("...",1, 10, 1);
+        NumberAxis yaxis = new NumberAxis("...",0, 8, 1);
+        nuage = new ScatterChart<>(xaxis, yaxis);
+        this.serie = creerSerie("score");
+        this.remplirSerie(modele);
+        nuage.getData().add(serie);
+        return nuage;
+    }
+    public Button selecteurFichier(JeuDeDonnees modele){
+        Button charger = new Button("Charger");
+        charger.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setInitialDirectory(new File("home/"));
+            fileChooser.setTitle("Charger fichier ...");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichiers CSV", "*.csv"));
+            File selectedFile = fileChooser.showOpenDialog(this);
+        });
+        return charger;
+    }
 }

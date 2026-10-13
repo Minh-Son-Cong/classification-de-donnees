@@ -8,13 +8,12 @@ import java.util.List;
 public class JeuDeDonnees {
     protected List<String> nomsAttributs; //nom des colonnes
     protected List<Donnee> donnes; //
-    protected List<Donnee> pointsAjoutes; //tous ceux qui sont ajoutes par l'utilisateur
+    protected List<Donnee> pointsAjoutes = new ArrayList<>(); //tous ceux qui sont ajoutes par l'utilisateur
     List<ObservateurNuagePoints> observateur = new ArrayList<>();
 
-    public JeuDeDonnees(List<String> nomsAttributs, List<Donnee> donnees, List<Donnee> pointsAjoutes){
+    public JeuDeDonnees(List<String> nomsAttributs, List<Donnee> donnees){
         this.nomsAttributs = new ArrayList<>();
         this.donnes = new ArrayList<>();
-        this.pointsAjoutes = new ArrayList<>();
     }
 
     public List<String> getNomsAttributs() {

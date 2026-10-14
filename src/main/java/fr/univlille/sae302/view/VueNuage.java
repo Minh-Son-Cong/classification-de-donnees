@@ -12,10 +12,10 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
-public class NuageDePoints extends Stage {
+public class VueNuage extends Stage {
     protected ScatterChart<Number, Number> nuage;
     protected XYChart.Series<Number, Number> serie;
-    public NuageDePoints(JeuDeDonnees modele){
+    public VueNuage(JeuDeDonnees modele){
         Button idontknow = new Button("...");
         Button charger = selecteurFichier(modele);
 
@@ -34,6 +34,12 @@ public class NuageDePoints extends Stage {
         nuage.getData().add(serie);
         return nuage;
     }
+    private void remplirSerie(JeuDeDonnees modele) {
+        //Point ajouté pour l'exemple
+        serie.getData().clear();
+        XYChart.Data<Number,Number> chartPoint;
+        serie.getData().add(chartPoint);
+        }
     public Button selecteurFichier(JeuDeDonnees modele){
         Button charger = new Button("Charger");
         charger.setOnAction(e -> {

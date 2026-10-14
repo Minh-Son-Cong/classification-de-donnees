@@ -7,28 +7,38 @@ import java.util.List;
 
 public class JeuDeDonnees {
     protected List<String> nomsAttributs; //nom des colonnes
-    protected List<Donnee> donnes; //
+    protected List<Donnee> donnees; //
     protected List<Donnee> pointsAjoutes = new ArrayList<>(); //tous ceux qui sont ajoutes par l'utilisateur
     List<ObservateurNuagePoints> observateur = new ArrayList<>();
 
     public JeuDeDonnees(List<String> nomsAttributs, List<Donnee> donnees){
         this.nomsAttributs = new ArrayList<>();
-        this.donnes = new ArrayList<>();
+        this.donnees = new ArrayList<>();
     }
 
     public List<String> getNomsAttributs() {
         return nomsAttributs;
     }
 
-    public List<Donnee> getDonnes() {
-        return donnes;
+    public List<Donnee> getDonnees() {
+        return donnees;
+    }
+    public List<String> getCategories() { //list des categories triees
+        List<String> categories = new ArrayList<>();
+        for(Donnee d : this.donnees) {
+            String c = d.getCategorie();
+            if(!categories.contains(c)){
+                categories.add(c);
+            }
+        }
+        return categories;
     }
 
     public List<Donnee> getPointsAjoutes() {
         return pointsAjoutes;
     }
     public void add(ObservateurNuagePoints o){ observateur.add(o); }
-    public void remove(ObservateurNuagePoints o){ observateur.add(o); }
+    public void remove(ObservateurNuagePoints o){ observateur.remove(o); }
     public void notifyObservers(){
         for(ObservateurNuagePoints o :observateur){
             o.update();

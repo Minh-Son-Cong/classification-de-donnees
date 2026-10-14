@@ -1,5 +1,6 @@
 package fr.univlille.sae302.view;
 
+import fr.univlille.sae302.model.Donnee;
 import fr.univlille.sae302.model.JeuDeDonnees;
 import javafx.scene.Scene;
 import javafx.scene.chart.NumberAxis;
@@ -12,53 +13,77 @@ import javafx.stage.Stage;
 
 import java.io.File;
 
-public class VueNuage extends Stage {
+public class VueNuage extends Stage implements ObservateurNuagePoints{
     protected ScatterChart<Number, Number> nuage;
     protected XYChart.Series<Number, Number> serie;
     protected JeuDeDonnees jeu;
-    protected
+    //Pour choisir les axes
+    protected NumberAxis abscisses;
+    protected NumberAxis ordonnees;
+    //Indiquer quelles colonnes sont utilisees
+    protected int axeX = 0;
+    protected int axeY = 1;
 
     public VueNuage(JeuDeDonnees modele){
+
         Button idontknow = new Button("...");
         Button charger = selecteurFichier(modele);
+        this.jeu = jeu;
+        this.jeu.add(this);
+        this.abscisses = new NumberAxis();
+        this.ordonnees = new NumberAxis();
+        this.abscisses.setForceZeroInRange(false);
+        this.ordonnees.setForceZeroInRange(false);
+        this.nuage = new ScatterChart<>(abscisses, ordonnees);
 
 
-        VBox vb = new VBox(charger);
+
+        VBox vb = new VBox(charger, nuage);
         Scene sc = new Scene(vb);
         this.setTitle("Resultats de la classification");
         this.show();
     }
-    protected ScatterChart<?, ?> creerNuage(JeuDeDonnees modele){
-        NumberAxis xaxis = new NumberAxis("...",1, 10, 1);
-        NumberAxis yaxis = new NumberAxis("...",0, 8, 1);
-        nuage = new ScatterChart<>(xaxis, yaxis);
-        this.serie = creerSerie("score");
-        this.remplirSerie(modele);
-        nuage.getData().add(serie);
-        return nuage;
+
+    public void setAxes(int x, int y) {
+        this.axeX = x;
+        this.axeY = y;
+        remplirSeries();
     }
-    private void remplirSeries(JeuDeDonnees modele) {
+
+    private XYChart.Series<Number, Number> creerSerie(String nom) {
+        XYChart.Series<Number, Number> serie = new XYChart.Series<>();
+        serie.setName(nom);
+        return serie;
+    }
+    private XYChart.Data<Number, Number> creerPoint(Donnee d){
+        XYChart.Data<Number, Number> chartPoint = new XYChart.Data<>(d.getValeur(axeX), d.getValeur(axeY));
+        chartPoint.setExtraValue(d); //affecter les donnees sur chaque point pour pouvoir cliquer dessus
+        return chartPoint;
+    }
+
+    private void remplirSeries() {
         //Point ajouté pour l'exemple
-        serie.getData().clear();
-        XYChart.Data<Number,Number> chartPoint;
-        serie.getData().add(chartPoint);
-        for  (int i = 0; i < modele.getFaces().length; i++) {
-            XYChart.Data<Number,Number> chartPoint1 = new XYChart.Data<>(i+1, modele.getFaces()[i]);
-            serie.getData().add(chartPoint1);
+        nuage.getData().clear();
+        for(String categorie : jeu.getCategories()) {
+            XYChart.Series<Number, Number> serie = creerSerie(categorie);
+            for(Donnee d : jeu.getDonnees()) {
+                if(d.getCategorie().equals(categorie)) {
+                    serie.getData().add(creerPoint(d));
+                }
+            }
+            nuage.getData().add(serie);
         }
+        XYChart.Series<Number, Number> ajoutes = creerSerie("Points ajoutes");
+        for(Donnee d : jeu.getPointsAjoutes()) {
+            ajoutes.getData().add(creerPoint(d));
+        }
+        nuage.getData().add(ajoutes);
     }
     public void afficherDonnee() {
         if (jeu == null) return;
         abscisses.setLabel(jeu.getNomsAttributs().get(axeX));
         ordonnees.setLabel(jeu.getNomsAttributs().get(axeY));
-        remplirSeries(jeu);
-    }
-    protected void remplirSerie(JeuDeDonnees modele){
-        serie.getData().clear();
-        for  (int i = 0; i < modele.getFaces().length; i++) {
-            XYChart.Data<Number,Number> chartPoint1 = new XYChart.Data<>(i+1, modele.getFaces()[i]);
-            serie.getData().add(chartPoint1);
-        }
+        remplirSeries();
     }
     public Button selecteurFichier(JeuDeDonnees modele){
         Button charger = new Button("Charger");
@@ -70,5 +95,10 @@ public class VueNuage extends Stage {
             File selectedFile = fileChooser.showOpenDialog(this);
         });
         return charger;
+    }
+
+    @Override
+    public void update() {
+        remplirSeries();
     }
 }

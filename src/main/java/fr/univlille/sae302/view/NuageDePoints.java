@@ -34,6 +34,13 @@ public class NuageDePoints extends Stage {
         nuage.getData().add(serie);
         return nuage;
     }
+    protected void remplirSerie(JeuDeDonnees modele){
+        serie.getData().clear();
+        for  (int i = 0; i < modele.getFaces().length; i++) {
+            XYChart.Data<Number,Number> chartPoint1 = new XYChart.Data<>(i+1, modele.getFaces()[i]);
+            serie.getData().add(chartPoint1);
+        }
+    }
     public Button selecteurFichier(JeuDeDonnees modele){
         Button charger = new Button("Charger");
         charger.setOnAction(e -> {

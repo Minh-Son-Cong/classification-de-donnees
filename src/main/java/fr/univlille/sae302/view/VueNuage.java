@@ -1,5 +1,6 @@
 package fr.univlille.sae302.view;
 
+import fr.univlille.sae302.controleur.Controleur;
 import fr.univlille.sae302.model.Donnee;
 import fr.univlille.sae302.model.JeuDeDonnees;
 import javafx.scene.Scene;
@@ -15,6 +16,7 @@ import javafx.stage.Stage;
 import java.io.File;
 
 public class VueNuage extends Stage implements ObservateurNuagePoints{
+    private final Controleur controleur;
     protected ScatterChart<Number, Number> nuage;
     protected XYChart.Series<Number, Number> serie;
     protected JeuDeDonnees jeu;
@@ -24,21 +26,21 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     //Indiquer quelles colonnes sont utilisees
     protected int axeX = 0;
     protected int axeY = 1;
+    // permettre utilisateur de selectionner les axes
     private final ComboBox<String> choixX = new ComboBox<>();
     private final ComboBox<String> choixY = new ComboBox<>();
+    private boolean msj = false;
 
-    public VueNuage(JeuDeDonnees modele){
-
+    public VueNuage(Controleur controleur, JeuDeDonnees modele){
+        this.controleur = controleur;
         Button visualiser = new Button("...");
-        Button charger = selecteurFichier(modele);
-        this.jeu = modele;
-        this.jeu.add(this);
+        if (modele != null) setJeu(modele);
         this.abscisses = new NumberAxis();
         this.ordonnees = new NumberAxis();
         this.abscisses.setForceZeroInRange(false);
         this.ordonnees.setForceZeroInRange(false);
         this.nuage = new ScatterChart<>(abscisses, ordonnees);
-        this.afficherDonnee(); // je ne suis pas sûr de placement, mais il faut l'appeller comme ça on affiche quelque chose au depart
+        this.nuage.setAnimated(false);
 
 
 
@@ -48,11 +50,22 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         this.setScene(sc);
         this.show();
     }
-
+    public void setJeu(JeuDeDonnees nouv){
+        this.jeu = nouv;
+        this.axeX = 0;
+        this.axeY = 1;
+        nouv.add(this);
+        this.msj = true;
+        this.choixX.getItems().setAll(nouv.getNomsAttributs());
+        this.choixY.getItems().setAll(nouv.getNomsAttributs());
+        this.choixX.getSelectionModel().select(axeX);
+        this.choixY.getSelectionModel().select(axeY);
+        this.msj = false;
+        afficherDonnee();
+    }
     public void setAxes(int x, int y) {
         this.axeX = x;
         this.axeY = y;
-        remplirSeries();
         afficherDonnee();
     }
 
@@ -99,10 +112,25 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
             fileChooser.setTitle("Charger fichier ...");
             fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichiers CSV", "*.csv"));
             File selectedFile = fileChooser.showOpenDialog(this);
+            if  (selectedFile == null) return;
+            try {
+                controleur.chargerFichier(selectedFile.getAbsoluteFile());
+            }catch (Exception ex){
+                System.out.println(ex.getMessage());
+            }
         });
         return charger;
     }
-
+    private ComboBox<String> selecteurAxe(boolean estX) {
+        ComboBox<String> choix = estX ? choixX : choixY;
+        choix.setOnAction(e -> {
+            if (this.msj) return;
+            int x = choixX.getSelectionModel().getSelectedIndex();
+            int y = choixY.getSelectionModel().getSelectedIndex();
+            if (x >= 0 && y >= 0) controleur.choisirAxes(this, x, y);
+        });
+        return choix;
+    }
     @Override
     public void update() {
         remplirSeries();

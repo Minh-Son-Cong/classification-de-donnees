@@ -15,12 +15,12 @@ public class ChargeurCSV {
         List<String> noms = new ArrayList<>();
         for(int i = 0; i < entete.length; i++){noms.add(nettoyer(entete[i]));}
         List<Donnee> donnees = new ArrayList<>();
-        for(int i = 0; i < lignes.size(); i++){
-            if (lignes.get(i).contains(";")) continue;
-            String[] cols = lignes.get(l).split(sep);
+        for(int j = 0; j < lignes.size(); j++){
+            if (lignes.get(j).contains(";")) continue;
+            String[] cols = lignes.get(j).split(sep);
             List<Double> valeurs = new ArrayList<>();
-            for (int i = 0; i < cols.length - 1; i++) {
-                valeurs.add(Double.parseDouble(nettoyer(cols[i]).replace(',', '.')));
+            for (int s = 0; s < cols.length - 1; s++) {
+                valeurs.add(Double.parseDouble(nettoyer(cols[s]).replace(',', '.')));
             }
             donnees.add(new Donnee(valeurs, nettoyer(cols[cols.length-1])));
         }

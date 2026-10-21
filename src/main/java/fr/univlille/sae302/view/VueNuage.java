@@ -26,9 +26,9 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
 
     public VueNuage(JeuDeDonnees modele){
 
-        Button idontknow = new Button("...");
-        Button charger = selecteurFichier(modele);
-        this.jeu = jeu;
+        //Button idontknow = new Button("...");
+        //Button charger = selecteurFichier(modele);
+        this.jeu = modele;
         this.jeu.add(this);
         this.abscisses = new NumberAxis();
         this.ordonnees = new NumberAxis();
@@ -38,8 +38,8 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
 
 
 
-        VBox vb = new VBox(charger, nuage);
-        Scene sc = new Scene(vb);
+        VBox vb = new VBox(nuage);
+        this.setScene(new Scene(vb));
         this.setTitle("Resultats de la classification");
         this.show();
     }
@@ -48,6 +48,10 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         this.axeX = x;
         this.axeY = y;
         remplirSeries();
+    }
+    private void majNomAxes(){
+        abscisses.setLabel(jeu.getNomsAttributs().get(axeX));
+        ordonnees.setLabel(jeu.getNomsAttributs().get(axeY));
     }
 
     private XYChart.Series<Number, Number> creerSerie(String nom) {
@@ -85,7 +89,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         ordonnees.setLabel(jeu.getNomsAttributs().get(axeY));
         remplirSeries();
     }
-    public Button selecteurFichier(JeuDeDonnees modele){
+    /*public Button selecteurFichier(JeuDeDonnees modele){
         Button charger = new Button("Charger");
         charger.setOnAction(e -> {
             FileChooser fileChooser = new FileChooser();
@@ -95,7 +99,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
             File selectedFile = fileChooser.showOpenDialog(this);
         });
         return charger;
-    }
+    }*/
 
     @Override
     public void update() {

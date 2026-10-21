@@ -6,14 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JeuDeDonnees {
-    protected List<String> nomsAttributs; //nom des colonnes
-    protected List<Donnee> donnees; //
+    protected List<String> nomsAttributs =new ArrayList<>(); //nom des colonnes
+    protected List<Donnee> donnees = new ArrayList<>(); //
     protected List<Donnee> pointsAjoutes = new ArrayList<>(); //tous ceux qui sont ajoutes par l'utilisateur
     List<ObservateurNuagePoints> observateur = new ArrayList<>();
 
     public JeuDeDonnees(List<String> nomsAttributs, List<Donnee> donnees){
-        this.nomsAttributs = new ArrayList<>();
-        this.donnees = new ArrayList<>();
+        this.nomsAttributs = nomsAttributs;
+        this.donnees = donnees;
     }
 
     public List<String> getNomsAttributs() {
@@ -33,7 +33,10 @@ public class JeuDeDonnees {
         }
         return categories;
     }
-
+    public void ajouterPoint(Donnee d) {
+        this.pointsAjoutes.add(d);
+        notifyObservers();
+    }
     public List<Donnee> getPointsAjoutes() {
         return pointsAjoutes;
     }

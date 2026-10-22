@@ -48,4 +48,9 @@ public class Controleur {
         }
         return jeu.getNomsAttributs();
     }
+    public void choisirAxes(VueNuage v, int x , int y){
+        this.vues.add(v);
+        v.setAxes(x,y);
+
+    }
 }

@@ -45,7 +45,7 @@ public class FenetrePrincipale  extends Stage {
         });
         VBox vb = new VBox(10,charger, nouvelleVue, formulaire, message);
         this.setScene(new Scene(vb, 300, 400));
-        this.setTitle("Resultat de classification");
+        this.setTitle("Configurer des projections et ajouter les donnees");
         this.show();
     }
     private void selecteurFichier() {
@@ -63,7 +63,7 @@ public class FenetrePrincipale  extends Stage {
         champs.clear();
         for(String nom : controleur.getNomsAttributs()) {
             TextField champ = new TextField();
-            champ.setPromptText(nom);
+            champ.setPromptText(nom); //afficher les noms des colonnes
             champs.add(champ);
             formulaire.getChildren().add(champ);
         }

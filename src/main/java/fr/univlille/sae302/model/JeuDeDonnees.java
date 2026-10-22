@@ -23,6 +23,7 @@ public class JeuDeDonnees {
     public List<Donnee> getDonnees() {
         return donnees;
     }
+
     public List<String> getCategories() { //list des categories triees
         List<String> categories = new ArrayList<>();
         for(Donnee d : this.donnees) {
@@ -40,8 +41,11 @@ public class JeuDeDonnees {
     public List<Donnee> getPointsAjoutes() {
         return pointsAjoutes;
     }
+
     public void add(ObservateurNuagePoints o){ observateur.add(o); }
+
     public void remove(ObservateurNuagePoints o){ observateur.remove(o); }
+
     public void notifyObservers(){
         for(ObservateurNuagePoints o :observateur){
             o.actualiser();

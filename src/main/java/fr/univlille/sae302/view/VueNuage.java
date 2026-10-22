@@ -2,15 +2,19 @@ package fr.univlille.sae302.view;
 
 import fr.univlille.sae302.model.Donnee;
 import fr.univlille.sae302.model.JeuDeDonnees;
+import javafx.event.ActionEvent;
 import javafx.scene.Scene;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.ScatterChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
+import javafx.event.EventHandler;
 import java.io.File;
 
 public class VueNuage extends Stage implements ObservateurNuagePoints{
@@ -38,7 +42,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
 
 
 
-        VBox vb = new VBox(nuage);
+        VBox vb = new VBox(creerSelecteurAxes() ,nuage);
         this.setScene(new Scene(vb));
         this.setTitle("Resultats de la classification");
         this.show();
@@ -88,6 +92,28 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         abscisses.setLabel(jeu.getNomsAttributs().get(axeX));
         ordonnees.setLabel(jeu.getNomsAttributs().get(axeY));
         remplirSeries();
+    }
+    private HBox creerSelecteurAxes() {
+        final ComboBox<String> choixX = new ComboBox<>();
+        final ComboBox<String> choixY = new ComboBox<>();
+        choixX.getItems().addAll(jeu.getNomsAttributs());
+        choixY.getItems().addAll(jeu.getNomsAttributs());
+        choixX.getSelectionModel().select(axeX);
+        choixY.getSelectionModel().select(axeY);
+
+        EventHandler<ActionEvent> gestionnaire = new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                int x = choixX.getSelectionModel().getSelectedIndex();
+                int y = choixY.getSelectionModel().getSelectedIndex();
+                setAxes(x, y);
+            }
+        };
+        choixX.setOnAction(gestionnaire);
+        choixY.setOnAction(gestionnaire);
+
+        return new HBox(10, choixX, choixY);
+
     }
     /*public Button selecteurFichier(JeuDeDonnees modele){
         Button charger = new Button("Charger");

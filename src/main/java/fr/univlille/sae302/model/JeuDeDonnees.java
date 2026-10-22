@@ -44,7 +44,7 @@ public class JeuDeDonnees {
     public void remove(ObservateurNuagePoints o){ observateur.remove(o); }
     public void notifyObservers(){
         for(ObservateurNuagePoints o :observateur){
-            o.update();
+            o.actualiser();
         }
     }
 }

@@ -13,7 +13,7 @@ public class ChargeurCSV {
         // En-tête : tout sauf la dernière colonne = noms d'attributs
         String[] entete = lignes.get(0).split(sep);
         List<String> noms = new ArrayList<>();
-        for(int i = 0; i < entete.length -1; i++){noms.add(nettoyer(entete[i]));}
+        for(int i = 0; i < entete.length -1; i++){noms.add(nettoyer(entete[i]));} //ajouter les noms dans la liste
         List<Donnee> donnees = new ArrayList<>();
         for(int j = 1; j < lignes.size(); j++){
             if (lignes.get(j).trim().isEmpty()) continue;

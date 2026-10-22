@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class JeuDeDonnees {
-    protected List<String> nomsAttributs =new ArrayList<>(); //nom des colonnes
+    protected List<String> nomsAttributs = new ArrayList<>(); //nom des colonnes
     protected List<Donnee> donnees = new ArrayList<>(); //
     protected List<Donnee> pointsAjoutes = new ArrayList<>(); //tous ceux qui sont ajoutes par l'utilisateur
     List<ObservateurNuagePoints> observateur = new ArrayList<>();
@@ -34,7 +34,7 @@ public class JeuDeDonnees {
         }
         return categories;
     }
-    public void ajouterPoint(Donnee d) {
+    public void ajouterPoint(Donnee d) { //ajouter les points dans la liste
         this.pointsAjoutes.add(d);
         notifyObservers();
     }

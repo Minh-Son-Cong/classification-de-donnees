@@ -36,7 +36,7 @@ public class Controleur {
         if(jeu == null) return;
         vues.add(new VueNuage(jeu));
     }
-    public void ajouterPoint(List<Double> valeurs) {
+    public void ajouterPoint(List<Double> valeurs) { //Creer les donnees, classier par Classifieur
         if(jeu == null) return;
         Donnee d = new Donnee(valeurs);
         d.setCategorie(classifieur.classifier(d, jeu));

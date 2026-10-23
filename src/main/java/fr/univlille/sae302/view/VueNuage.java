@@ -2,25 +2,29 @@ package fr.univlille.sae302.view;
 
 import fr.univlille.sae302.model.Donnee;
 import fr.univlille.sae302.model.JeuDeDonnees;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.ScatterChart;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import javafx.event.EventHandler;
-import java.io.File;
 
 public class VueNuage extends Stage implements ObservateurNuagePoints{
+    private static final String NOM_SERIE_AJOUTES = "Points ajoutes";
+
     protected ScatterChart<Number, Number> nuage;
     protected XYChart.Series<Number, Number> serie;
     protected JeuDeDonnees jeu;
+    protected PaletteCategories palette;
     //Pour choisir les axes
     protected NumberAxis abscisses;
     protected NumberAxis ordonnees;
@@ -29,33 +33,26 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     protected int axeY = 1;
 
     public VueNuage(JeuDeDonnees modele){
-
-        //Button idontknow = new Button("...");
-        //Button charger = selecteurFichier(modele);
         this.jeu = modele;
         this.jeu.add(this);
+        this.palette = new PaletteCategories(jeu.getCategories());
         this.abscisses = new NumberAxis();
         this.ordonnees = new NumberAxis();
         this.abscisses.setForceZeroInRange(false);
         this.ordonnees.setForceZeroInRange(false);
         this.nuage = new ScatterChart<>(abscisses, ordonnees);
 
-
-
         VBox vb = new VBox(creerSelecteurAxes() ,nuage);
         this.setScene(new Scene(vb));
         this.setTitle("Resultats de la classification");
+        afficherDonnee(); //sans cet appel, la vue s'ouvre vide
         this.show();
     }
 
     public void setAxes(int x, int y) {
         this.axeX = x;
         this.axeY = y;
-        remplirSeries();
-    }
-    private void majNomAxes(){
-        abscisses.setLabel(jeu.getNomsAttributs().get(axeX));
-        ordonnees.setLabel(jeu.getNomsAttributs().get(axeY));
+        afficherDonnee(); //met aussi a jour le nom des axes
     }
 
     private XYChart.Series<Number, Number> creerSerie(String nom) {
@@ -63,30 +60,57 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         serie.setName(nom);
         return serie;
     }
-    private XYChart.Data<Number, Number> creerPoint(Donnee d){
+
+    private XYChart.Data<Number, Number> creerPoint(Donnee d, boolean ajoute){
         XYChart.Data<Number, Number> chartPoint = new XYChart.Data<>(d.getValeur(axeX), d.getValeur(axeY));
         chartPoint.setExtraValue(d); //affecter les donnees sur chaque point pour pouvoir cliquer dessus
+        StackPane symbole = new StackPane(); //symbole du point : couleur et forme selon la categorie
+        symbole.setStyle(palette.getStyle(d.getCategorie(), ajoute));
+        if(palette.estLosange(d.getCategorie())) {
+            symbole.setRotate(45); //un carre tourne de 45 degres = un losange
+        }
+        chartPoint.setNode(symbole);
         return chartPoint;
     }
 
     private void remplirSeries() {
-        //Point ajouté pour l'exemple
         nuage.getData().clear();
         for(String categorie : jeu.getCategories()) {
             XYChart.Series<Number, Number> serie = creerSerie(categorie);
             for(Donnee d : jeu.getDonnees()) {
                 if(d.getCategorie().equals(categorie)) {
-                    serie.getData().add(creerPoint(d));
+                    serie.getData().add(creerPoint(d, false));
                 }
             }
             nuage.getData().add(serie);
         }
-        XYChart.Series<Number, Number> ajoutes = creerSerie("Points ajoutes");
+        XYChart.Series<Number, Number> ajoutes = creerSerie(NOM_SERIE_AJOUTES);
         for(Donnee d : jeu.getPointsAjoutes()) {
-            ajoutes.getData().add(creerPoint(d));
+            ajoutes.getData().add(creerPoint(d, true));
         }
         nuage.getData().add(ajoutes);
+        Platform.runLater(this::styliserLegende);
     }
+
+    //Les symboles de la legende doivent avoir la meme couleur et la meme forme que les points
+    private void styliserLegende() {
+        for(Node n : nuage.lookupAll(".chart-legend-item")) {
+            if(n instanceof Label) {
+                Label item = (Label) n;
+                if(item.getGraphic() == null) continue;
+                item.getGraphic().setRotate(0);
+                if(NOM_SERIE_AJOUTES.equals(item.getText())) {
+                    item.getGraphic().setStyle(palette.getStyleLegendeAjoutes());
+                } else {
+                    item.getGraphic().setStyle(palette.getStyle(item.getText(), false));
+                    if(palette.estLosange(item.getText())) {
+                        item.getGraphic().setRotate(45);
+                    }
+                }
+            }
+        }
+    }
+
     public void afficherDonnee() {
         if (jeu == null) return;
         abscisses.setLabel(jeu.getNomsAttributs().get(axeX));
@@ -115,17 +139,6 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         return new HBox(10, choixX, choixY);
 
     }
-    /*public Button selecteurFichier(JeuDeDonnees modele){
-        Button charger = new Button("Charger");
-        charger.setOnAction(e -> {
-            FileChooser fileChooser = new FileChooser();
-            fileChooser.setInitialDirectory(new File("home/"));
-            fileChooser.setTitle("Charger fichier ...");
-            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichiers CSV", "*.csv"));
-            File selectedFile = fileChooser.showOpenDialog(this);
-        });
-        return charger;
-    }*/
 
     @Override
     public void actualiser() {

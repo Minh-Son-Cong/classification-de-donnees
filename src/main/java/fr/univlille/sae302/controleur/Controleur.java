@@ -22,6 +22,11 @@ public class Controleur {
     public void chargerFichier(File f) {
         try {
             JeuDeDonnees nouveau = chargeur.charger(f.getAbsolutePath()); //getAbsolutePath() retourne un chemin en String
+            if(nouveau.getNomsAttributs().size() < 2) {
+                //un nuage de points a besoin d'au moins 2 colonnes (axe X et axe Y)
+                System.out.println("Fichier refuse : il faut au moins 2 colonnes (verifier le separateur du CSV)");
+                return;
+            }
             for(VueNuage v : vues) {
                 v.close(); //fermer les vues des jeux anciens
             }
@@ -49,8 +54,7 @@ public class Controleur {
         return jeu.getNomsAttributs();
     }
     public void choisirAxes(VueNuage v, int x , int y){
-        this.vues.add(v);
+        //la vue est deja dans la liste (ajoutee par creerNouvelleVue) : on ne la rajoute pas
         v.setAxes(x,y);
-
     }
 }

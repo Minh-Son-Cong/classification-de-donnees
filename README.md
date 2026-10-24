@@ -1,4 +1,4 @@
-##SAÉ 3.02 – Classification
+##SAÉ 3.02 – Classification##
 
 1. Présentation du projet
 

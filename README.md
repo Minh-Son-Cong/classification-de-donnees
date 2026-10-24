@@ -1,130 +1,53 @@
-# Modèle Vue Contrôleur en équipe
+##SAÉ 3.02 – Classification
 
-Dans ce TP, nous allons revoir le MVC, mais cette fois en équipe, 
-en mettant en évidence l'intérêt du découplage et de git pour travailler à plusieurs.
+1. Présentation du projet
 
-## Pixel Art
+Ce projet consiste à développer une application permettant de charger et d'afficher des données à partir de fichiers CSV. Le but est de pouvoir visualiser ces données sous forme de nuages de points et de classer de nouvelles données dans une catégorie.
 
-L’exercice consiste à réaliser une petite application graphique, à plusieurs en parallèle, 
-avec votre groupe de projet.
-L'application doit permettre à ses utilisatrices et utilisateurs 
-de réaliser des dessins en pixel art.
+L'application est développée dans le cadre de la SAÉ 3.02 du BUT Informatique, en deuxième année.
 
-<a>![](img/pixelart.png)</a>
+2. Fonctionnalités du projet
 
-Le cahier des charges de l'application est simple et peut se réduire 
-aux cas d'utilisation suivants :
+L'application permet de :
 
-1. changer la couleur du pinceau 
-2. colorier tous les pixels d'une même couleur 
-3. colorier un pixel d'une couleur
-4. redimensionner le dessin
+- Charger un jeu de données depuis un fichier CSV.
 
-## Règles du jeu
+- Afficher les données sous forme de nuage de points.
 
-Nous vous imposons des contraintes qui sont existantes dans certains projets du « monde réel » (ex : projets open-source) et qui ont pour but de vous donner une expérience des commandes git.
+- Choisir les attributs utilisés pour les axes du graphique.
 
- - Vous ne pouvez pas communiquer oralement (situation courante d'un projet en groupe à distance);
- - Deux membres d’un groupe ne peuvent pas être voisins (pour éviter d'être tenté de déroger au point précédent) ;
- - Vous effectuerez la série de commandes *pull*, *add*, *commit*, *push* après chaque portion de code réalisée (un test, 1 ou 2 méthodes, la base d'une classe, etc.) en veillant à ne pas pousser de code qui ne compile pas ;
- - Des conflits git vont se produire, on va ici essayer de les limiter mais savoir y faire face fait partie de l’exercice.
+- Ouvrir plusieurs vues du nuage de points avec des axes différents.
 
-## Mise en place
+- Distinguer les catégories grâce à des couleurs et des formes différentes.
 
-1. La personne de l'équipe dont le prénom est le 1er dans l'ordre alphabétique (et uniquement elle) crée une bifurcartion du présent projet (*fork*), de visibilité privée.
-2. Cette même personne octroie les droits de *owner* du projet aux autres membres présents et le rôle de *reporter* à l'enseignant.e de TP.
-3. **Tous** les membres du projet clônent **sur leur session** le projet **du groupe** (le *fork*), de manière à pouvoir faire des push par la suite sur le bon dépôt distant sans étape de configuration.
+- Cliquer sur un point pour afficher les informations de la donnée.
 
-## Répartition du travail
+- Ajouter un nouveau point en saisissant ses valeurs.
 
-Votre n+1 (votre prof de R304) a organisé la répartition du travail.
+- Attribuer une catégorie aléatoire au nouveau point et l'afficher sur le graphique.
 
-La personne de l'équipe dont le prénom est le dernier dans l'ordre alphabétique modifie le tableau suivant sur le dépôt distant, en remplaçant les prénoms par ceux des membres présents, dans l'ordre alphabétique.
-Chaque membre prend connaissance de son rôle principal durant ce TP.
+- Charger un autre jeu de données sans conserver les points ajoutés précédemment.
 
-| Fonctionnalité                | Tests | Modèle   | Vue              | Contrôleur + Main | Volant * |
-|-------------------------------|-------|----------|------------------|-------------------|----------|
-| Changer la couleur du pinceau | Charles | Adeyemi | Yeltaz | Minh-Son         |          |
+3. Fonctionnement du projet
 
-\* uniquement dans le cas d'un groupe de 5, la personne à ce rôle peut aller voir les 4 autres, faire l'intermédiaire, aider, coordonner, elle passe au rôle suivant une fois la fonctionnalité terminée
+Au lancement de l'application, l'utilisateur charge un fichier CSV contenant les données à étudier. L'application récupère les attributs et les catégories, puis affiche les données dans un nuage de points.
 
-## Architecture du projet et périmètres de travail
+Les axes du graphique correspondent au départ aux deux premiers attributs du fichier. L'utilisateur peut ensuite choisir d'autres attributs pour modifier la projection. Il peut également ouvrir plusieurs vues afin de visualiser les données de différentes manières.
 
-Au premier abord, il peut paraître compliqué de s'atteler aux différentes tâches simultanément.
-Cependant, l'approche modulaire inhérente au MVC va nous permettre de limiter les conflits et dépendances.
-Sont fournis par votre responsable : 
+Chaque catégorie est représentée par une couleur et une forme particulière. Lorsqu'un utilisateur clique sur un point, les valeurs de ses attributs ainsi que sa catégorie sont affichées.
 
-- la classe principale **App**
-- dans le sous-paquetage modele,
-  - l'enum **CouleurPixel** fournie
-  - le squelette de la classe **DessinPixel**, vide à ce stade
-  - côté répertoire test : la classe de test, vide à ce stade, exemples mis à part
-- dans le sous-paquetage vue,
-  - l'interface **DessinPixelObservateur**, qui indique les méthodes que doivent fournir les objets qui observent le modèle
-  - la classe **DessinPixelVue**, qui va implémenter cette interface et être un *Stage*
-- dans le sous-paquetage controleur,
-  - l'interface **DessinPixelControleur**, qui indique les évènements à gérer et qu'il s'agira d'implémenter
+L'utilisateur peut aussi ajouter une nouvelle donnée en saisissant les valeurs de ses attributs. Pour le premier jalon, une catégorie lui est attribuée aléatoirement. Le nouveau point apparaît ensuite sur les différentes vues du graphique, avec une apparence permettant de le distinguer des données initiales.
 
-## 1ère fonctionnalité : changer la couleur du pinceau
+Enfin, l'utilisateur peut charger un autre fichier CSV pour travailler sur un nouveau jeu de données.
 
-(celle sélectionnée par l'utilisateur préalablement, ou le blanc par défaut)
+4. Répartition des tâches
 
-Essayez d'identifier clairement ce que vous avez à faire, faîtes le, n'oubliez pas de pousser votre code régulièrement.
+Les tâches ont été réparties entre les membres du groupe de la manière suivante :
 
-## 2ème fonctionnalité : colorier tous les pixels d'une même couleur
+Modèle (Model) : Charles et Yeltaz
 
-Si vous avez terminé la partie précédente, vous pouvez :
+Tests : Adeyemi
 
-1. récupérer ce qui a été fait par vos camarades jusque là
-2. regarder si ce que vous avez fait est compatible ou non avec les autres parties qui interagiraient avec la votre
-3. modifier ce qui n'irait pas si ça vient de vous et prévenir sinon
-4. pousser vos changements
-5. passer à la 2ème fonctionnalité en décalant vers le rôle suivant
-   (faîtes le sur le fichier avec vos prénoms si ça n'est pas déjà le cas) :
+Contrôleur (Controller) : Mihn
 
-Dans le cas présent, on change les rôles après chaque fonctionnalité, pour des motifs pédagogiques
-(on éviterait si on cherchait uniquement la productivité à court terme)
-
-| Fonctionnalité | Tests   | Modèle  | Vue    | Contrôleur + Main | Volant * |
-|----------------|---------|---------|--------|------------------|----------|
-| Colorier tout  | Minh  | Charles |Adeyemi |  Yeltaz    |          |
-
-
-Il s'agit désormais d'implémenter le code nécessaire à la fonction qui permettra de colorier tous les pixels de la couleur du pinceau.
-
-## 3ème fonctionnalité : colorier un pixel d'une couleur
-
-Suivez le même principe que précédemment :
-
-| Fonctionnalité    | Tests | Modèle | Vue | Contrôleur + Main | Volant * |
-|-------------------|-------|--------|-----|-------------------|----------|
-| colorier un pixel |       |        |     |                   |          |
-
-
-## 4ème fonctionnalité : redimensionner le dessin
-
-Suivez le même principe que précédemment :
-
-| Équipe/Rôle    | Tests | Modèle | Vue | Contrôleur + Main | Volant * |
-|----------------|-------|--------|-----|-------------------|----------|
-| redimensionner |       |        |     |                   |          |
-
-
-Jusqu'ici, on ne peut réaliser de dessins que sur une base d'une taille fixée (par ex. 8x8).
-Le nouveau cas d'utilisation demandé par le client consiste à pouvoir redimensionner notre dessin en cours de réalisation.
-Dans le cas d'un élargissement, les pixels supplémentaires seront ajoutés en bas à droite.
-Dans le cas d'une réduction, les pixels rognés seront ceux en bas à droite.
-
-## Fonctionnalités bonus (pour les plus rapides)
-
-- exportation du dessin en png via un bouton
-
-| Équipe/Rôle | Tests | Modèle | Vue | Contrôleur + Main | Volant * |
-|-------------|-------|--------|-----|-------------------|----------|
-| exportation |       |        |     |                   |          |
-
-- vue supplémentaire en taille réelle et sans contrôleur
-- vos idées
-
-## Marre de saisir votre mot de passe ? Vive les clés ssh
-Si ça n'est pas déjà fait, pensez à utiliser les clés ssh pour vous authentifier sans avoir à saisir identifiants et mot de passe à chaque fois. Pour ce faire, aller sur la [page de paramètrage utilisateur concernant les clés ssh](https://gitlab.univ-lille.fr/-/user_settings/ssh_keys), cliquez sur *Ajoutez une nouvelle clé* et suivez l' [aide proposée](https://gitlab.univ-lille.fr/help/user/ssh#see-if-you-have-an-existing-ssh-key-pair).
+Vues (View) : Ade, Mihn et Yeltaz.

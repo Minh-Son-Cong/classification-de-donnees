@@ -151,7 +151,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     }
 
     @Override
-    public void actualiser() {
+    public void update() {
         remplirSeries();
     }
 }

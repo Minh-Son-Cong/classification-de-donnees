@@ -51,7 +51,7 @@ public class JeuDeDonnees {
 
     public void notifyObservers(){
         for(ObservateurNuagePoints o :observateur){
-            o.actualiser();
+            o.update();
         }
     }
 }

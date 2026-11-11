@@ -11,6 +11,7 @@ import javafx.scene.chart.ScatterChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -22,7 +23,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     private static final String NOM_SERIE_AJOUTES = "Points ajoutes";
 
     protected ScatterChart<Number, Number> nuage;
-    protected XYChart.Series<Number, Number> serie;
+    protected XYChart.Series<Number, Number> series;
     protected JeuDeDonnees jeu;
     protected PaletteCategories palette;
     //Pour choisir les axes
@@ -70,7 +71,16 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
             symbole.setRotate(45); //un carre tourne de 45 degres = un losange
         }
         chartPoint.setNode(symbole);
+        Tooltip.install(symbole, new Tooltip(decrire(d)));
         return chartPoint;
+    }
+    private String decrire(Donnee d) {
+        String texte = "";
+        for(int i = 0; i < jeu.getNomsAttributs().size(); i++) {
+            texte += jeu.getNomsAttributs().get(i) + " : " + d.getValeur(i) + "\n";
+        }
+        texte += "Categorie : " + d.getCategorie();
+        return texte;
     }
 
     private void remplirSeries() {

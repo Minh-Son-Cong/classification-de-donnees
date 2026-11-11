@@ -12,6 +12,19 @@ import static org.junit.jupiter.api.Assertions.*;
 public class JeuDeDonneesTest {
     private JeuDeDonnees jeu;
 
+    private class ClassifieurFixe implements Classifieur {
+        private String categorie;
+
+        ClassifieurFixe(String categorie) {
+            this.categorie = categorie;
+        }
+
+        @Override
+        public String classifier(Donnee d, JeuDeDonnees jeu) {
+            return categorie;
+        }
+    }
+
     @BeforeEach
     void setUp() {
         List<Donnee> donnees = new ArrayList<>();
@@ -31,11 +44,9 @@ public class JeuDeDonneesTest {
 
     @Test
     void ajouterPointVaDansPointsAjoutesMaisPasDansDonnees() {
-        Donnee d = new Donnee(List.of(7.0, 8.0), "a");
-        jeu.ajouterPoint(d);
+        jeu.ajouterPoint(List.of(7.0, 8.0), new ClassifieurFixe("a"));
 
-        assertTrue(jeu.getPointsAjoutes().contains(d));
-        assertFalse(jeu.getDonnees().contains(d));
+        assertEquals(1, jeu.getPointsAjoutes().size());
         assertEquals(3, jeu.getDonnees().size());
     }
 
@@ -45,7 +56,7 @@ public class JeuDeDonneesTest {
         ObservateurNuagePoints obs = () -> compteur[0]++;
         jeu.add(obs);
 
-        jeu.ajouterPoint(new Donnee(List.of(7.0, 8.0), "a"));
+        jeu.ajouterPoint(List.of(7.0, 8.0), new ClassifieurFixe("a"));
 
         assertEquals(1, compteur[0]);
     }
@@ -57,7 +68,7 @@ public class JeuDeDonneesTest {
         jeu.add(obs);
         jeu.remove(obs);
 
-        jeu.ajouterPoint(new Donnee(List.of(7.0, 8.0), "a"));
+        jeu.ajouterPoint(List.of(7.0, 8.0), new ClassifieurFixe("a"));
 
         assertEquals(0, compteur[0]);
     }

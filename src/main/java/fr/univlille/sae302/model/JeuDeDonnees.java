@@ -34,9 +34,12 @@ public class JeuDeDonnees {
         }
         return categories;
     }
-    public void ajouterPoint(Donnee d) { //ajouter les points dans la liste
+    public void ajouterPoint(List<Double> valeurs, Classifieur classifieur) { //ajouter les points dans la liste
+        Donnee d = new Donnee(valeurs);
+        d.setCategorie(classifieur.classifier(d, this));
         this.pointsAjoutes.add(d);
         notifyObservers();
+
     }
     public List<Donnee> getPointsAjoutes() {
         return pointsAjoutes;

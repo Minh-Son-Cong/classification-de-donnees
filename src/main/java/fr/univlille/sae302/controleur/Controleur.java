@@ -43,9 +43,7 @@ public class Controleur {
     }
     public void ajouterPoint(List<Double> valeurs) { //Creer les donnees, classier par Classifieur
         if(jeu == null) return;
-        Donnee d = new Donnee(valeurs);
-        d.setCategorie(classifieur.classifier(d, jeu));
-        jeu.ajouterPoint(d);
+        jeu.ajouterPoint(valeurs, classifieur);
     }
     public List<String> getNomsAttributs(){
         if(jeu == null){

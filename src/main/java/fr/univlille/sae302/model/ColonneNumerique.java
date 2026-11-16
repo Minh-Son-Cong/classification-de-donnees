@@ -23,9 +23,9 @@ public class ColonneNumerique implements TypeColonne {
     }
 
     @Override
-    public double normaliser(String valeurNumerisee) {
+    public double normaliser(double valeurNumerisee) {
         if (MAX == MIN) return 0; // pour eviter la division par 0;
-        return (Double.parseDouble(valeurNumerisee.trim())- MIN) / (MAX - MIN); // pour faire la calcule de division dynamique genre 1/6;
+        return (valeurNumerisee- MIN) / (MAX - MIN); // pour faire la calcule de division dynamique genre 1/6;
     }
 
     @Override

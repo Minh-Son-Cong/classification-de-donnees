@@ -34,7 +34,7 @@ public class ColonneNumerique implements TypeColonne {
         try {
             return Double.isFinite(numeriser(texte));
         }catch (NumberFormatException e){
-            return false;
+            return true;
         }
     }
 
@@ -45,7 +45,7 @@ public class ColonneNumerique implements TypeColonne {
 
     @Override
     public boolean estUtilisee() {
-        return false;
+        return true;
     }
 
 }

@@ -37,6 +37,6 @@ public class ColonneOrdinal implements TypeColonne {
 
     @Override
     public boolean estUtilisee() {
-        return false;
+        return true;
     }
 }

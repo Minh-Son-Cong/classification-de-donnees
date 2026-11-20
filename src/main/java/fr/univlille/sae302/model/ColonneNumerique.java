@@ -3,17 +3,17 @@ package fr.univlille.sae302.model;
 import java.util.List;
 
 public class ColonneNumerique implements TypeColonne {
-    private final double MIN;
-    private final double MAX;
+    private double min;
+    private double max;
     public ColonneNumerique(double MIN, double MAX) {
-        this.MIN = MIN;
-        this.MAX = MAX;
+        this.min = min;
+        this.max = max;
     }
     public double getMin() {
-        return MIN;
+        return min;
     }
     public double getMax() {
-        return MAX;
+        return max;
     }
 
 
@@ -24,8 +24,8 @@ public class ColonneNumerique implements TypeColonne {
 
     @Override
     public double normaliser(double valeurNumerisee) {
-        if (MAX == MIN) return 0; // pour eviter la division par 0;
-        return (valeurNumerisee- MIN) / (MAX - MIN); // pour faire la calcule de division dynamique genre 1/6;
+        if (max == min) return 0; // pour eviter la division par 0;
+        return (valeurNumerisee - min) / (max - min); // pour faire la calcule de division dynamique genre 1/6;
     }
 
     @Override
@@ -48,4 +48,12 @@ public class ColonneNumerique implements TypeColonne {
         return true;
     }
 
+    public void mettreAJour(double v) {
+        if(v < min){
+            min =  v;
+        }
+        if(v > max){
+            max = v;
+        }
+    }
 }

@@ -12,49 +12,38 @@ import java.util.List;
  */
 public class Donnee {
 
-    private final List<Double> valeurs;
-    private final List<Double> valeursNormalisees; // dans [0,1] (calcul des distances k-NN)
+    List<String> valeursReelles;
+    List<Double> valeursNormalisees; // dans [0,1] (calcul des distances k-NN)
     private String categorie;
 
     /**
      * Donnée avec une catégorie connue (chargée depuis le CSV).
      */
-    public Donnee(List<Double> valeurs, List<Double> valeursNormalisees, String categorie) {
-        if (valeurs == null || valeurs.isEmpty()) {
+    public Donnee(List<String> valeursReelles, List<Double> valeursNormalisees, String categorie) {
+        if (valeursReelles == null || valeursReelles.isEmpty()) {
             throw new IllegalArgumentException("Une donnée doit avoir au moins une valeur");
         }
-        if (valeursNormalisees == null || valeursNormalisees.size() != valeurs.size()) {
+        if (valeursNormalisees == null || valeursNormalisees.size() != valeursReelles.size()) {
             throw new IllegalArgumentException("Il faut autant de valeurs normalisées que de valeurs réelles");
         }
-        this.valeurs = new ArrayList<>(valeurs);
+        this.valeursReelles = new ArrayList<>(valeursReelles);
         this.valeursNormalisees = new ArrayList<>(valeursNormalisees);
         this.categorie = categorie;
     }
 
-    public Donnee(List<Double> valeurs, String categorie) {
-        this(valeurs, valeurs, categorie);
+    public Donnee(List<String> valeursReelles, List<Double> valeursNormalisees) {
+        this(valeursReelles, valeursNormalisees, null);
     }
 
-    /**
-     * Donnée dont la catégorie est inconnue (nouveau point saisi par l'utilisateur).
-     */
-    public Donnee(List<Double> valeurs) {
-        this(valeurs,valeurs, null);
-    }
-
-    /**
-     * @param i indice de l'attribut (0 = première colonne)
-     * @return la valeur de l'attribut i
-     */
-    public double getValeur(int i) {
-        return valeurs.get(i);
+    public String getValeurReelle(int i) {
+        return valeursReelles.get(i);
     }
 
     /**
      * @return la liste des valeurs (non modifiable)
      */
-    public List<Double> getValeurs() {
-        return valeurs;
+    public List<String> getValeursReelles() {
+        return Collections.unmodifiableList(valeursReelles);
     }
 
     public double getValeurNormalisee(int i) {
@@ -62,7 +51,7 @@ public class Donnee {
     }
 
     public List<Double> getValeursNormalisees() {
-        return valeursNormalisees;
+        return Collections.unmodifiableList(valeursNormalisees);
     }
 
 
@@ -76,6 +65,6 @@ public class Donnee {
 
     @Override
     public String toString() {
-        return "Donnee{valeurs=" + valeurs + ", categorie=" + categorie + "}";
+        return "Donnee{valeurs=" + valeursReelles + ", categorie=" + categorie + "}";
     }
 }

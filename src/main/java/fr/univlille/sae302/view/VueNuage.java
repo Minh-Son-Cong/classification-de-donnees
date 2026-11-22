@@ -16,14 +16,21 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import java.util.ArrayList;
+import java.util.List;
 
 import javafx.event.EventHandler;
+
+/*Jalon 2 ajoute les choses :
+JeuDeDonnees.getTypes() retourne List<TypeColonne>
+TypeColonne.estUtilisee() false avec ColonneIgnoree et true avec les restes
+
+*/
 
 public class VueNuage extends Stage implements ObservateurNuagePoints{
     private static final String NOM_SERIE_AJOUTES = "Points ajoutes";
 
     protected ScatterChart<Number, Number> nuage;
-    protected XYChart.Series<Number, Number> series;
     protected JeuDeDonnees jeu;
     protected PaletteCategories palette;
     //Pour choisir les axes
@@ -32,6 +39,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     //Indiquer quelles colonnes sont utilisees
     protected int axeX = 0;
     protected int axeY = 1;
+    protected List<Integer> colonnesUtilisees = new ArrayList<>();
 
     public VueNuage(JeuDeDonnees modele){
         this.jeu = modele;
@@ -42,7 +50,16 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         this.abscisses.setForceZeroInRange(false);
         this.ordonnees.setForceZeroInRange(false);
         this.nuage = new ScatterChart<>(abscisses, ordonnees);
-
+        for(int i = 0; i < jeu.getTypes().size(); i++){
+            if(jeu.getTypes().get(i).estUtilisee()){
+                colonnesUtilisees.add(i); //ajouter 2 colonnes utilisee
+            }
+        }
+        if(colonnesUtilisees.size() < 2) {
+            throw new IllegalArgumentException("Il faut au moins deux colonnes utilisables pour afficher un nuage");
+        }
+        this.axeX = colonnesUtilisees.get(0);
+        this.axeY = colonnesUtilisees.get(1);
         VBox vb = new VBox(creerSelecteurAxes() ,nuage);
         this.setScene(new Scene(vb));
         this.setTitle("Resultats de la classification");
@@ -63,7 +80,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     }
 
     private XYChart.Data<Number, Number> creerPoint(Donnee d, boolean ajoute){
-        XYChart.Data<Number, Number> chartPoint = new XYChart.Data<>(d.getValeur(axeX), d.getValeur(axeY));
+        XYChart.Data<Number, Number> chartPoint = new XYChart.Data<>(d.getValeurNormalisee(axeX), d.getValeurNormalisee(axeY));
         chartPoint.setExtraValue(d); //affecter les donnees sur chaque point pour pouvoir cliquer dessus
         StackPane symbole = new StackPane(); //symbole du point : couleur et forme selon la categorie
         symbole.setStyle(palette.getStyle(d.getCategorie(), ajoute));
@@ -77,7 +94,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     private String decrire(Donnee d) {
         String texte = "";
         for(int i = 0; i < jeu.getNomsAttributs().size(); i++) {
-            texte += jeu.getNomsAttributs().get(i) + " : " + d.getValeur(i) + "\n";
+            texte += jeu.getNomsAttributs().get(i) + " : " + d.getValeurReelle(i) + "\n";
         }
         texte += "Categorie : " + d.getCategorie();
         return texte;
@@ -130,17 +147,21 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     private HBox creerSelecteurAxes() {
         final ComboBox<String> choixX = new ComboBox<>();
         final ComboBox<String> choixY = new ComboBox<>();
-        choixX.getItems().addAll(jeu.getNomsAttributs());
-        choixY.getItems().addAll(jeu.getNomsAttributs());
-        choixX.getSelectionModel().select(axeX);
-        choixY.getSelectionModel().select(axeY);
+        for(int indice : colonnesUtilisees) {
+            choixX.getItems().addAll(jeu.getNomsAttributs().get(indice));
+            choixY.getItems().addAll(jeu.getNomsAttributs().get(indice));
+        }
+        choixX.getSelectionModel().select(colonnesUtilisees.indexOf(axeX));
+        choixY.getSelectionModel().select(colonnesUtilisees.indexOf(axeY));
 
         EventHandler<ActionEvent> gestionnaire = new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {
                 int x = choixX.getSelectionModel().getSelectedIndex();
                 int y = choixY.getSelectionModel().getSelectedIndex();
-                setAxes(x, y);
+                if(x >= 0 && y >= 0) {
+                    setAxes(colonnesUtilisees.get(x), colonnesUtilisees.get(y));
+                }
             }
         };
         choixX.setOnAction(gestionnaire);

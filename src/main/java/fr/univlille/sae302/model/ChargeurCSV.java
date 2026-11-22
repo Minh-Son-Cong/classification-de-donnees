@@ -88,7 +88,7 @@ public class ChargeurCSV {
         }
         return null;
     }
-    private List<TypeColonne> creerTypes(String chemin, int nbColonnes) throws IOException {
+    private List<TypeColonne> creerTypes(String chemin, int nbColonnes) throws IOException { //decider types de colonnes selon le fichier desc, sinon numerique par default
         Path desc = trouverDescripteur(chemin);
         List<TypeColonne> types;
         if(desc == null) {

@@ -5,7 +5,7 @@ import java.util.List;
 public class ColonneNumerique implements TypeColonne {
     private double min;
     private double max;
-    public ColonneNumerique(double MIN, double MAX) {
+    public ColonneNumerique(double min, double max) {
         this.min = min;
         this.max = max;
     }
@@ -34,7 +34,7 @@ public class ColonneNumerique implements TypeColonne {
         try {
             return Double.isFinite(numeriser(texte));
         }catch (NumberFormatException e){
-            return true;
+            return false;
         }
     }
 

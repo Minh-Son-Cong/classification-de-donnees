@@ -9,6 +9,6 @@ public class ClassifieurKnn implements Classifieur {
     public String classifier(Donnee d, JeuDeDonnees jeu) {
         return "";
     }
-    public void setK(double k){}
+    public void setK(int k){}
     public void setDistance(Distance  distance){}
 }

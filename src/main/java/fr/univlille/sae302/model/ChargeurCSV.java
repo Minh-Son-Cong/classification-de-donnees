@@ -67,7 +67,7 @@ public class ChargeurCSV {
                 }
                 donnees.add(new Donnee(reelles, normalisees, nettoyer(cols[nbColonnes])));
             }
-            return new JeuDeDonnees(noms, donnees);
+            return new JeuDeDonnees(noms, types, donnees);
         }catch (IllegalArgumentException e) {
             throw new IOException("Valeur invalide dans le fichier : " + e.getMessage());
         }

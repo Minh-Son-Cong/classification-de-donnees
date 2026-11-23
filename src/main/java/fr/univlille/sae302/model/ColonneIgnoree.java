@@ -15,7 +15,7 @@ public class ColonneIgnoree implements TypeColonne{
 
     @Override
     public boolean accepte(String texte) {
-        return false;
+        return true;
     }
 
     @Override

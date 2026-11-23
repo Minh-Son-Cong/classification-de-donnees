@@ -22,7 +22,7 @@ public class ColonneOrdinal implements TypeColonne {
     @Override
     public double normaliser(double valeurNumerisee) {
         if (VALEURS.size() <= 1) return 0;
-        return valeurNumerisee / 6;
+        return valeurNumerisee / (VALEURS.size()-1);
     }
 
     @Override

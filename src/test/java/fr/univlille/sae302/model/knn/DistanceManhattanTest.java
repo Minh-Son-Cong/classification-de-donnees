@@ -28,17 +28,17 @@ class DistanceManhattanTest {
     @Test
     void deuxAttributs() {
         // |0.1-0.4| + |0.2-0.6| = 0.3 + 0.4 = 0.7
-        assertEquals(0.7, distance.entre(a, b), DELTA);
+        assertEquals(0.7, distance.distance(a, b), DELTA);
     }
 
     @Test
     void distanceEntreUnPointEtLuiMemeEstNulle() {
-        assertEquals(0.0, distance.entre(a, a), DELTA);
+        assertEquals(0.0, distance.distance(a, a), DELTA);
     }
 
     @Test
     void distanceSymetrique() {
-        assertEquals(distance.entre(a, b), distance.entre(b, a), DELTA);
+        assertEquals(distance.distance(a, b), distance.distance(b, a), DELTA);
     }
 
     @Test
@@ -46,7 +46,7 @@ class DistanceManhattanTest {
         Donnee p = new Donnee(List.of("0", "0", "0"), List.of(0.0, 0.0, 0.0), "A");
         Donnee q = new Donnee(List.of("2", "4", "4"), List.of(0.2, 0.4, 0.4), "B");
         // 0.2 + 0.4 + 0.4 = 1.0
-        assertEquals(1.0, distance.entre(p, q), DELTA);
+        assertEquals(1.0, distance.distance(p, q), DELTA);
     }
 
     @Test
@@ -54,29 +54,24 @@ class DistanceManhattanTest {
         Donnee p = new Donnee(List.of("0", "0"), List.of(0.0, 0.0), "A");
         Donnee q = new Donnee(List.of("10", "10"), List.of(1.0, 1.0), "B");
         // |0-1| + |0-1| = 2
-        assertEquals(2.0, distance.entre(p, q), DELTA);
+        assertEquals(2.0, distance.distance(p, q), DELTA);
     }
 
     @Test
     void categorieIgnoree() {
         Donnee memeValeursAutreCategorie = new Donnee(List.of("1", "2"), List.of(0.1, 0.2), "Z");
-        assertEquals(0.0, distance.entre(a, memeValeursAutreCategorie), DELTA);
+        assertEquals(0.0, distance.distance(a, memeValeursAutreCategorie), DELTA);
     }
 
     @Test
     void donneeSansCategorie() {
         Donnee inconnue = new Donnee(List.of("4", "6"), List.of(0.4, 0.6));
-        assertEquals(0.7, distance.entre(a, inconnue), DELTA);
+        assertEquals(0.7, distance.distance(a, inconnue), DELTA);
     }
 
     @Test
     void nombreAttributsDifferent() {
         Donnee p = new Donnee(List.of("0", "0", "0"), List.of(0.0, 0.0, 0.0), "A");
-        assertThrows(IllegalArgumentException.class, () -> distance.entre(a, p));
-    }
-
-    @Test
-    void viaMethodeStatiqueDeDistance() {
-        assertEquals(0.7, Distance.distance(a, b, distance), DELTA);
+        assertThrows(IllegalArgumentException.class, () -> distance.distance(a, p));
     }
 }

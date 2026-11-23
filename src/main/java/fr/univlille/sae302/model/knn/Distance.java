@@ -1,9 +1,8 @@
 package fr.univlille.sae302.model.knn;
 
-public interface Distance <E>{
-    double entre(E a , E b);
+import fr.univlille.sae302.model.Donnee;
 
-    public static <E> double distance(E p1, E p2, Distance<E> d) {
-        return d.entre(p1, p2);
-    }
+public interface Distance {
+    public double distance(Donnee a ,Donnee b);
+
 }

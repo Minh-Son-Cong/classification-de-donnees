@@ -14,11 +14,13 @@ public class JeuDeDonnees {
     protected List<TypeColonne> types;
 
     public JeuDeDonnees(List<String> nomsAttributs, List<TypeColonne> types, List<Donnee> donnees){
-        this.nomsAttributs = nomsAttributs;
+        this(nomsAttributs, donnees);
         this.types = types;
+    }
+    public JeuDeDonnees(List<String> nomsAttributs, List<Donnee> donnees){
+        this.nomsAttributs = nomsAttributs;
         this.donnees = donnees;
     }
-
     public List<String> getNomsAttributs() {
         return nomsAttributs;
     }

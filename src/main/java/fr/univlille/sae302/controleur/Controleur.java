@@ -45,6 +45,12 @@ public class Controleur {
         if(jeu == null) return;
         jeu.ajouterPoint(valeurs, classifieur);
     }
+    public void setK(double k){
+        if (classifieur instanceof ClassifieurKnn knn)  knn.setK(k);
+    }
+    public void setDistance(double distance) {
+        if (classifieur instanceof ClassifieurKnn knn) knn.setDistance(distance);
+    }
     public List<String> getNomsAttributs(){
         if(jeu == null){
             return new ArrayList<>();

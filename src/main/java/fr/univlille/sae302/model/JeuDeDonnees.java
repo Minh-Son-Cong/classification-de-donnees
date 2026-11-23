@@ -13,7 +13,7 @@ public class JeuDeDonnees {
     List<ObservateurNuagePoints> observateur = new ArrayList<>();
     protected List<TypeColonne> types;
 
-    public JeuDeDonnees(List<String> nomsAttributs, List<Donnee> donnees){
+    public JeuDeDonnees(List<String> nomsAttributs, List<TypeColonne> types, List<Donnee> donnees){
         this.nomsAttributs = nomsAttributs;
         this.types = types;
         this.donnees = donnees;

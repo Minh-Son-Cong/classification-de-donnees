@@ -1,6 +1,8 @@
 package fr.univlille.sae302.controleur;
 
 import fr.univlille.sae302.model.*;
+import fr.univlille.sae302.model.knn.ClassifieurKnn;
+import fr.univlille.sae302.model.knn.Distance;
 import fr.univlille.sae302.view.VueNuage;
 
 import java.io.File;
@@ -48,7 +50,7 @@ public class Controleur {
     public void setK(double k){
         if (classifieur instanceof ClassifieurKnn knn)  knn.setK(k);
     }
-    public void setDistance(double distance) {
+    public void setDistance(Distance distance) {
         if (classifieur instanceof ClassifieurKnn knn) knn.setDistance(distance);
     }
     public List<String> getNomsAttributs(){

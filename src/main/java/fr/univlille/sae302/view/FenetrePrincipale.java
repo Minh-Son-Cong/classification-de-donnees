@@ -1,8 +1,11 @@
 package fr.univlille.sae302.view;
 
 import fr.univlille.sae302.controleur.Controleur;
+import fr.univlille.sae302.model.ColonneNumerique;
 import fr.univlille.sae302.model.ColonneOrdinal;
 import fr.univlille.sae302.model.TypeColonne;
+import fr.univlille.sae302.model.knn.DistanceEuclidienne;
+import fr.univlille.sae302.model.knn.DistanceManhattan;
 import javafx.scene.control.ComboBox;
 import javafx.stage.Stage;
 import javafx.event.ActionEvent;
@@ -117,18 +120,62 @@ public class FenetrePrincipale  extends Stage {
         });
         formulaire.getChildren().add(ajouter);
     }
-    private void ajouterPoint() {
-        List<Double> valeurs = new ArrayList<>();
+    // lit k et la distance dans l'interface et les envoie au controlleur
+    private boolean appliquerParametres(){
         try {
-            for(TextField champ : champsTexte) {
-                String texte = champ.getText().trim().replace(',', '.');
-                valeurs.add(Double.parseDouble(texte));
-            }
-        }catch (NumberFormatException e) {
-            message.setText("Veuillez saisir des nombres valides");
-            return;
+            controleur.setK(Integer.parseInt(champK.getText().trim()));
+        }catch(NumberFormatException e) {
+            message.setText("k doit etre un entier");
+            return false;
+        }catch (IllegalArgumentException e) {
+            message.setText(e.getMessage()); // k < 1
+            return false;
         }
-        message.setText("");
-        controleur.ajouterPoint(valeurs);
+        if("Euclidienne".equals(choixDistance.getValue())){
+            controleur.setDistance(new DistanceEuclidienne());
+        }else{
+            controleur.setDistance(new DistanceManhattan());
+        }
+        return true;
+    }
+    private void ajouterPoint() {
+        if(!appliquerParametres()) return; //arret si la saisie n'est pas correcte
+        List<String> noms = controleur.getNomsAttributs();
+        List<TypeColonne> types = controleur.getTypes();
+        List<String> valeurs = new ArrayList<>();
+        for(int i = 0; i < noms.size(); i++){
+            String texte;
+            if(combos.get(i) != null){
+                texte = combos.get(i).getValue();
+                if(texte == null) {
+                    message.setText("Choisissez une valeur pour " + noms.get(i));
+                    return;
+                }
+            }else{
+                texte = champsTexte.get(i).getText().trim();
+                if(types.get(i) instanceof ColonneNumerique){
+                    texte = texte.replace(',', '.');
+                }
+            }
+            valeurs.add(texte);
+        }
+        try {
+            controleur.ajouterPoint(valeurs);
+            message.setText("");
+        }catch (IllegalArgumentException e) {
+            message.setText(e.getMessage());
+        }
+    }
+    private void evaluer(){
+        if(!appliquerParametres()) return;
+        try {
+            int nbParties = Integer.parseInt(champParties.getText().trim());
+            double taux = controleur.evaluer(nbParties);
+            message.setText("Robutesse : " + String.format("%.1f", taux * 100) + " %");
+        } catch (NumberFormatException e) {
+            message.setText("Le nombre de parties doit etre un entier");
+        } catch (IllegalArgumentException e) {
+            message.setText(e.getMessage());
+        }
     }
 }

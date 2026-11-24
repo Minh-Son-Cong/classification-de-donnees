@@ -146,7 +146,7 @@ public class FenetrePrincipale  extends Stage {
         for(int i = 0; i < noms.size(); i++){
             String texte;
             if(combos.get(i) != null){
-                texte = combos.get(i).getValue();
+                texte = combos.get(i).getValue(); // les valeurs sont ajoutes dans combos via la methode majFormulaire
                 if(texte == null) {
                     message.setText("Choisissez une valeur pour " + noms.get(i));
                     return;
@@ -169,9 +169,9 @@ public class FenetrePrincipale  extends Stage {
     private void evaluer(){
         if(!appliquerParametres()) return;
         try {
-            int nbParties = Integer.parseInt(champParties.getText().trim());
+            int nbParties = Integer.parseInt(champParties.getText().trim()); //transforme textfield en string
             double taux = controleur.evaluer(nbParties);
-            message.setText("Robutesse : " + String.format("%.1f", taux * 100) + " %");
+            message.setText("Robutesse : " + String.format("%.1f", taux * 100) + " %"); // ex : 89.5
         } catch (NumberFormatException e) {
             message.setText("Le nombre de parties doit etre un entier");
         } catch (IllegalArgumentException e) {

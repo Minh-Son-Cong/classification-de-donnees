@@ -39,7 +39,7 @@ public class FenetrePrincipale  extends Stage {
         this.combos = new ArrayList<>();
         this.message = new Label();
 
-        Button charger = new Button("Charger");
+        Button charger = new Button("Charger CSV");
         charger.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent e) {

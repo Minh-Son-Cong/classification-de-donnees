@@ -11,7 +11,6 @@ import javafx.scene.chart.ScatterChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -40,6 +39,8 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     protected int axeX = 0;
     protected int axeY = 1;
     protected List<Integer> colonnesUtilisees = new ArrayList<>();
+    //Affiche les valeurs reelles du point sur lequel l'utilisateur a clique
+    protected Label info = new Label("Cliquez sur un point pour voir ses valeurs");
 
     public VueNuage(JeuDeDonnees modele){
         this.jeu = modele;
@@ -60,7 +61,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         }
         this.axeX = colonnesUtilisees.get(0);
         this.axeY = colonnesUtilisees.get(1);
-        VBox vb = new VBox(creerSelecteurAxes() ,nuage);
+        VBox vb = new VBox(creerSelecteurAxes(), nuage, info);
         this.setScene(new Scene(vb));
         this.setTitle("Resultats de la classification");
         afficherDonnee(); //sans cet appel, la vue s'ouvre vide
@@ -88,7 +89,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
             symbole.setRotate(45); //un carre tourne de 45 degres = un losange
         }
         chartPoint.setNode(symbole);
-        Tooltip.install(symbole, new Tooltip(decrire(d)));
+        symbole.setOnMouseClicked(e -> info.setText(decrire(d))); //affiche les valeurs reelles au clic
         return chartPoint;
     }
     private String decrire(Donnee d) {

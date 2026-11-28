@@ -20,4 +20,9 @@ public class DistanceEuclidienne implements Distance{
         }
         return Math.sqrt(somme);
     }
+
+    @Override
+    public String toString() {
+        return "Euclidienne";
+    }
 }

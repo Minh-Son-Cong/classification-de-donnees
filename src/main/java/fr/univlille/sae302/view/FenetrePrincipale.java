@@ -131,7 +131,7 @@ public class FenetrePrincipale  extends Stage {
         VBox vb = new VBox(10,charger, nouvelleVue,
                 new Label("k :"), champK,
                 new Label("Distance :"), choixDistance,
-                new Label("Nombre de parties (robutesse) :"), champParties, evaluer, formulaire, exporterRobutesse, meilleurK, exporterClassif, formulaire, message);
+                new Label("Nombre de parties (robutesse) :"), champParties, evaluer, exporterRobutesse, meilleurK, exporterClassif, formulaire, message);
         this.setScene(new Scene(vb, 300, 400));
         this.setTitle("Configurer des projections et ajouter les donnees");
         this.show();

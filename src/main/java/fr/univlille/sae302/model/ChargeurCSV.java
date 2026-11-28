@@ -67,7 +67,7 @@ public class ChargeurCSV {
                     double num = type.numeriser(texte);
                     numerisees.add(num);
                     normalisees.add(type.normaliser(num));
-                    normalisees.add(type.normaliser(type.numeriser(texte)));
+                    //normalisees.add(type.normaliser(type.numeriser(texte)));
                 }
                 donnees.add(new Donnee(reelles, numerisees, normalisees, nettoyer(cols[nbColonnes])));
             }

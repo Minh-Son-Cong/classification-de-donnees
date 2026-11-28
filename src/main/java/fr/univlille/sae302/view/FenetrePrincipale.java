@@ -68,7 +68,70 @@ public class FenetrePrincipale  extends Stage {
                 evaluer();
             }
         });
-        VBox vb = new VBox(10,charger, nouvelleVue, new Label("k :"), champK, new Label("Distance :"), choixDistance, new Label("Nombre de parties (robutesse) :"), champParties, evaluer,  formulaire, message);
+
+        Button meilleurK = new Button("Exporter meilleur k");
+        meilleurK.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                if (!appliquerParametres()) return;
+                File f = choisirFichierSauvegarde("Exporter le meilleur k ...");
+                if (f == null) return;
+                try {
+                    int nbParties = Integer.parseInt(champParties.getText().trim());
+                    int meilleur = controleur.exporterMeilleurK(f, 15, nbParties);
+                    message.setText("Meilleur k : " + meilleur + " (fichier enregistre)");
+                } catch (NumberFormatException ex) {
+                    message.setText("Le nombre de parties doit etre un entier");
+                } catch (IllegalArgumentException ex) {
+                    message.setText(ex.getMessage());
+                } catch (IOException ex) {
+                    message.setText("Erreur d'ecriture : " + ex.getMessage());
+                }
+            }
+        });
+
+        Button exporterClassif = new Button("Exporter classifications");
+        exporterClassif.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                File f = choisirFichierSauvegarde("Exporter les classifications ...");
+                if (f == null) return;
+                try {
+                    controleur.exporterClassifications(f);
+                    message.setText("Classifications enregistrees");
+                } catch (IllegalArgumentException ex) {
+                    message.setText(ex.getMessage());
+                } catch (IOException ex) {
+                    message.setText("Erreur d'ecriture : " + ex.getMessage());
+                }
+            }
+        });
+
+        Button exporterRobutesse = new Button("Exporter robustesse");
+        exporterRobutesse.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent e) {
+                if (!appliquerParametres()) return;
+                File f = choisirFichierSauvegarde("Exporter la robustesse ...");
+                if (f == null) return;
+                try {
+                    int nbParties = Integer.parseInt(champParties.getText().trim());
+                    controleur.exporterRobutesse(f, nbParties);
+                    message.setText("Robustesse enregistree");
+                } catch (NumberFormatException ex) {
+                    message.setText("Le nombre de parties doit etre un entier");
+                } catch (IllegalArgumentException ex) {
+                    message.setText(ex.getMessage());
+                } catch (IOException ex) {
+                    message.setText("Erreur d'ecriture : " + ex.getMessage());
+                }
+            }
+        });
+
+        VBox vb = new VBox(10,charger, nouvelleVue,
+                new Label("k :"), champK,
+                new Label("Distance :"), choixDistance,
+                new Label("Nombre de parties (robutesse) :"), champParties, evaluer, formulaire, exporterRobutesse, meilleurK, exporterClassif, formulaire, message);
         this.setScene(new Scene(vb, 300, 400));
         this.setTitle("Configurer des projections et ajouter les donnees");
         this.show();
@@ -177,5 +240,11 @@ public class FenetrePrincipale  extends Stage {
         } catch (IllegalArgumentException e) {
             message.setText(e.getMessage());
         }
+    }
+    private File choisirFichierSauvegarde(String titre) {
+        FileChooser fc = new FileChooser();
+        fc.setTitle(titre);
+        fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fichier CSV", "*.csv"));
+        return fc.showSaveDialog(this);
     }
 }

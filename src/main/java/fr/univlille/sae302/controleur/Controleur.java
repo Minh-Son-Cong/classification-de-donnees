@@ -17,6 +17,7 @@ public class Controleur {
     private ChargeurCSV chargeur = new ChargeurCSV();
     private List<VueNuage> vues = new ArrayList<>();
     private Evaluateur evaluateur = new Evaluateur();
+    private ExporteurCSV exporteur = new ExporteurCSV();
 
     public void chargerFichier(File f) throws IOException {
         JeuDeDonnees nouveau = chargeur.charger(f.getAbsolutePath()); //getAbsolutePath() retourne un chemin en String
@@ -52,6 +53,33 @@ public class Controleur {
             throw new IllegalArgumentException("Aucun fichier charge");
         }
         return evaluateur.robutesse(classifieur, jeu, nbParties);
+    }
+    public void exporterClassifications(File f) throws IOException {
+        verifierJeu();
+        exporteur.exporterClassifications(jeu, f.getAbsolutePath());
+    }
+
+    public void exporterRobutesse(File f, int nbParties) throws IOException {
+        verifierJeu();
+        double taux = evaluateur.robutesse(classifieur, jeu, nbParties);
+        exporteur.exporterRobustesse(classifieur.getDistance().toString(),
+                classifieur.getK(), nbParties, taux, f.getAbsolutePath());
+    }
+
+    // retourne le meilleur k pour que la vue puisse l'afficher
+    public int exporterMeilleurK(File f, int kMax, int nbParties) throws IOException {
+        verifierJeu();
+        Distance distance = classifieur.getDistance();
+        List<Double> taux = evaluateur.robutessePourChaqueK(distance, jeu, kMax, nbParties);
+        int meilleur = evaluateur.meilleurK(taux);
+        exporteur.exporterMeilleurK(distance.toString(), taux, meilleur, f.getAbsolutePath());
+        return meilleur;
+    }
+
+    private void verifierJeu() {
+        if (jeu == null) {
+            throw new IllegalArgumentException("Aucun fichier charge");
+        }
     }
     public List<String> getNomsAttributs(){
         if(jeu == null){

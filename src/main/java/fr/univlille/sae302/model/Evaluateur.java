@@ -1,5 +1,8 @@
 package fr.univlille.sae302.model;
 
+import fr.univlille.sae302.model.knn.ClassifieurKnn;
+import fr.univlille.sae302.model.knn.Distance;
+
 import java.util.*;
 
 public class Evaluateur {
@@ -40,5 +43,21 @@ public class Evaluateur {
             somme += tauxReussite(classifieur, apprentissage, test);
             }
         return somme / nbParties;
+    }
+    public List<Double> robutessePourChaqueK(Distance distance, JeuDeDonnees jeu, int kMax, int nbParties) {
+        List<Double> taux = new ArrayList<>();
+        for(int k = 1; k <= kMax; k++) {
+            taux.add(robutesse(new ClassifieurKnn(k, distance), jeu, nbParties));
+        }
+        return taux;
+    }
+    public int meilleurK(List<Double> taux) {
+        int meilleur = 1;
+        for(int i = 1; i < taux.size(); i++) {
+            if(taux.get(i) > taux.get(meilleur - 1)) {
+                meilleur = i + 1;
+            }
+        }
+        return meilleur;
     }
 }

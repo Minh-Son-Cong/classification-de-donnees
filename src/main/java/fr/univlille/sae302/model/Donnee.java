@@ -14,12 +14,13 @@ public class Donnee {
 
     List<String> valeursReelles;
     List<Double> valeursNormalisees; // dans [0,1] (calcul des distances k-NN)
+    List<Double> valeursNumerisees;
     private String categorie;
 
     /**
      * Donnée avec une catégorie connue (chargée depuis le CSV).
      */
-    public Donnee(List<String> valeursReelles, List<Double> valeursNormalisees, String categorie) {
+    public Donnee(List<String> valeursReelles, List<Double> valeursNumerisees, List<Double> valeursNormalisees, String categorie) {
         if (valeursReelles == null || valeursReelles.isEmpty()) {
             throw new IllegalArgumentException("Une donnée doit avoir au moins une valeur");
         }
@@ -28,11 +29,12 @@ public class Donnee {
         }
         this.valeursReelles = new ArrayList<>(valeursReelles);
         this.valeursNormalisees = new ArrayList<>(valeursNormalisees);
+        this.valeursNumerisees = new ArrayList<>(valeursNumerisees);
         this.categorie = categorie;
     }
 
-    public Donnee(List<String> valeursReelles, List<Double> valeursNormalisees) {
-        this(valeursReelles, valeursNormalisees, null);
+    public Donnee(List<String> valeursReelles,List<Double> valeursNumerisees , List<Double> valeursNormalisees) {
+        this(valeursReelles,valeursNumerisees, valeursNormalisees, null);
     }
 
     public String getValeurReelle(int i) {
@@ -54,6 +56,9 @@ public class Donnee {
         return Collections.unmodifiableList(valeursNormalisees);
     }
 
+    public double getValeursNumerisees(int i) {
+        return valeursNumerisees.get(i);
+    }
 
     public String getCategorie() {
         return categorie;

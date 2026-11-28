@@ -54,15 +54,19 @@ public class JeuDeDonnees {
             throw new IllegalArgumentException("Il faut " + nomsAttributs.size() + " valeurs");
         }
         List<Double> normalisees = new ArrayList<>();
+        List<Double> numerisees = new ArrayList<>();
         for(int i = 0; i < valeursReelles.size(); i++) {
             TypeColonne type = types.get(i); // => type de la colonne i
             String texte = valeursReelles.get(i).trim();
             if(!type.accepte(texte)){
                 throw new IllegalArgumentException("Valeur invalide pour " + nomsAttributs.get(i) + " : " + texte);
             }
-            normalisees.add(type.normaliser(type.numeriser(texte))); //numeriser et normaliser apres
+            //normalisees.add(type.normaliser(type.numeriser(texte))); //numeriser et normaliser apres
+            double num = type.numeriser(texte);
+            numerisees.add(num);
+            normalisees.add(type.normaliser(num));
         }
-        return new Donnee(valeursReelles, normalisees);
+        return new Donnee(valeursReelles, numerisees, normalisees);
     }
     public List<Donnee> getPointsAjoutes() {
         return pointsAjoutes;

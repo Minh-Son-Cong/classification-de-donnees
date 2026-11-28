@@ -58,14 +58,18 @@ public class ChargeurCSV {
             List<Donnee> donnees = new ArrayList<>();
             for(String[] cols : brutes) {
                 List<String> reelles = new ArrayList<>();
+                List<Double> numerisees = new ArrayList<>();
                 List<Double> normalisees = new ArrayList<>();
                 for(int i = 0; i < nbColonnes; i++) {
                     String texte = nettoyer(cols[i]);
                     TypeColonne type = types.get(i);
                     reelles.add(texte);
+                    double num = type.numeriser(texte);
+                    numerisees.add(num);
+                    normalisees.add(type.normaliser(num));
                     normalisees.add(type.normaliser(type.numeriser(texte)));
                 }
-                donnees.add(new Donnee(reelles, normalisees, nettoyer(cols[nbColonnes])));
+                donnees.add(new Donnee(reelles, numerisees, normalisees, nettoyer(cols[nbColonnes])));
             }
             return new JeuDeDonnees(noms, types, donnees);
         }catch (IllegalArgumentException e) {
@@ -89,7 +93,7 @@ public class ChargeurCSV {
         return null;
     }
     private List<TypeColonne> creerTypes(String chemin, int nbColonnes) throws IOException { //decider types de colonnes selon le fichier desc, sinon numerique par default
-        Path desc = trouverDescripteur(chemin);
+        Path desc = trouverDescripteur(chemin); //trouver le fichier
         List<TypeColonne> types;
         if(desc == null) {
             types = new ArrayList<>();

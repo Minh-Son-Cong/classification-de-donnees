@@ -1,7 +1,9 @@
 package fr.univlille.sae302.view;
 
+import fr.univlille.sae302.model.ColonneOrdinal;
 import fr.univlille.sae302.model.Donnee;
 import fr.univlille.sae302.model.JeuDeDonnees;
+import fr.univlille.sae302.model.TypeColonne;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.scene.Node;
@@ -9,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.ScatterChart;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
@@ -20,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javafx.event.EventHandler;
+import javafx.util.StringConverter;
 
 /*Jalon 2 ajoute les choses :
 JeuDeDonnees.getTypes() retourne List<TypeColonne>
@@ -29,6 +33,7 @@ TypeColonne.estUtilisee() false avec ColonneIgnoree et true avec les restes
 
 public class VueNuage extends Stage implements ObservateurNuagePoints{
     private static final String NOM_SERIE_AJOUTES = "Points ajoutes";
+    private boolean valeursReelles = true;
 
     protected ScatterChart<Number, Number> nuage;
     protected JeuDeDonnees jeu;
@@ -60,8 +65,10 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
         }
         this.axeX = colonnesUtilisees.get(0);
         this.axeY = colonnesUtilisees.get(1);
-        VBox vb = new VBox(creerSelecteurAxes() ,nuage);
-        this.setScene(new Scene(vb));
+        HBox selecteurs = creerSelecteurAxes();
+        CheckBox caseReelles = creerCaseValeurReelles();
+        VBox racine = new VBox(5, selecteurs, caseReelles ,nuage);
+        this.setScene(new Scene(racine));
         this.setTitle("Resultats de la classification");
         afficherDonnee(); //sans cet appel, la vue s'ouvre vide
         this.show();
@@ -169,6 +176,55 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
 
         return new HBox(10, choixX, choixY);
 
+    }
+    private void configurerAxe(NumberAxis axe, int colonne) {
+        axe.setLabel(jeu.getNomsAttributs().get(colonne));
+        TypeColonne type = jeu.getTypes().get(colonne);
+        if (valeursReelles && type instanceof ColonneOrdinal) {
+            final List<String> valeurs = ((ColonneOrdinal) type).getValeursPossibles();
+            axe.setAutoRanging(false);
+            axe.setLowerBound(-1);
+            axe.setUpperBound(valeurs.size());
+            axe.setTickUnit(1);
+            axe.setTickLabelFormatter(new StringConverter<Number>() {
+                @Override
+                public String toString(Number n) {
+                    double v = n.doubleValue();
+                    if (v >= 0 && v < valeurs.size() && v == Math.rint(v)) {
+                        return valeurs.get((int) v);
+                    }
+                    return ""; // pas de nom pour -1 et pour la derniere graduation
+                }
+                @Override
+                public Number fromString(String s) {
+                    return 0;
+                }
+            });
+        } else {
+            axe.setAutoRanging(true);
+            axe.setForceZeroInRange(false);
+            axe.setTickLabelFormatter(null); // remet le formatage par defaut
+        }
+    }
+    private CheckBox creerCaseValeurReelles() {
+        final CheckBox choixReelles = new CheckBox("Valeurs Reelles");
+        choixReelles.setSelected(true);
+        choixReelles.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                valeursReelles = choixReelles.isSelected();
+                configurerAxe(abscisses, axeX);
+                configurerAxe(abscisses, axeY);
+                afficherDonnee();
+            }
+        });
+        return choixReelles;
+    }
+    private double valeurAffichee(Donnee d, int colonne) {
+        if(valeursReelles) {
+            return d.getValeursNumerisees(colonne);
+        }
+        return d.getValeurNormalisee(colonne);
     }
 
     @Override

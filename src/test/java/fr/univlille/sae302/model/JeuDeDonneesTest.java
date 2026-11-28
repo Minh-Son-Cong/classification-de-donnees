@@ -76,13 +76,13 @@ class JeuDeDonneesTest {
         assertEquals(1, appels[0], "un observateur retiré ne doit plus être notifié");
     }
 
-    // --- Helper : Donnee 2D (valeurs numérisées = normalisées = x, y) ---
+    //  Donnee 2D (valeurs numérisées = normalisées = x, y) ---
     private static Donnee donnee(double x, double y, String categorie) {
         List<Double> valeurs = List.of(x, y);
         return new Donnee(List.of(String.valueOf(x), String.valueOf(y)), valeurs, valeurs, categorie);
     }
 
-    // --- Helper : JeuDeDonnees 2D à partir de Donnee ---
+    // JeuDeDonnees 2D à partir de Donnee ---
     private static JeuDeDonnees jeu(Donnee... donnees) {
         List<TypeColonne> types = List.of(new ColonneNumerique(0, 10), new ColonneNumerique(0, 10));
         return new JeuDeDonnees(List.of("x", "y"), types, new ArrayList<>(List.of(donnees)));

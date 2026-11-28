@@ -49,13 +49,14 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
 
     public VueNuage(JeuDeDonnees modele){
         this.jeu = modele;
-        this.jeu.add(this);
+
         this.palette = new PaletteCategories(jeu.getCategories());
         this.abscisses = new NumberAxis();
         this.ordonnees = new NumberAxis();
         this.abscisses.setForceZeroInRange(false);
         this.ordonnees.setForceZeroInRange(false);
         this.nuage = new ScatterChart<>(abscisses, ordonnees);
+        this.nuage.setAnimated(false);
         for(int i = 0; i < jeu.getTypes().size(); i++){
             if(jeu.getTypes().get(i).estUtilisee()){
                 colonnesUtilisees.add(i); //ajouter 2 colonnes utilisee
@@ -69,16 +70,22 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
 
         HBox selecteurs = creerSelecteurAxes();
         CheckBox caseReelles = creerCaseValeurReelles();
-        VBox racine = new VBox(5, selecteurs, caseReelles ,nuage);
+        VBox racine = new VBox(5, selecteurs, caseReelles ,nuage, info);
         this.setScene(new Scene(racine));
         this.setTitle("Resultats de la classification");
+
+        configurerAxe(abscisses, axeX);
+        configurerAxe(ordonnees, axeY);
         afficherDonnee(); //sans cet appel, la vue s'ouvre vide
         this.show();
+        this.jeu.add(this);
     }
 
     public void setAxes(int x, int y) {
         this.axeX = x;
         this.axeY = y;
+        configurerAxe(abscisses, axeX);
+        configurerAxe(ordonnees, axeY);
         afficherDonnee(); //met aussi a jour le nom des axes
     }
 
@@ -89,7 +96,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
     }
 
     private XYChart.Data<Number, Number> creerPoint(Donnee d, boolean ajoute){
-        XYChart.Data<Number, Number> chartPoint = new XYChart.Data<>(d.getValeurNormalisee(axeX), d.getValeurNormalisee(axeY));
+        XYChart.Data<Number, Number> chartPoint = new XYChart.Data<>(valeurAffichee(d,axeX), valeurAffichee(d, axeY));
         chartPoint.setExtraValue(d); //affecter les donnees sur chaque point pour pouvoir cliquer dessus
         StackPane symbole = new StackPane(); //symbole du point : couleur et forme selon la categorie
         symbole.setStyle(palette.getStyle(d.getCategorie(), ajoute));
@@ -216,7 +223,7 @@ public class VueNuage extends Stage implements ObservateurNuagePoints{
             public void handle(ActionEvent event) {
                 valeursReelles = choixReelles.isSelected();
                 configurerAxe(abscisses, axeX);
-                configurerAxe(abscisses, axeY);
+                configurerAxe(ordonnees, axeY);
                 afficherDonnee();
             }
         });

@@ -37,6 +37,13 @@ public class Donnee {
         this(valeursReelles,valeursNumerisees, valeursNormalisees, null);
     }
 
+    public Donnee(List<String> valeursReelles , List<Double> valeursNormalisees, String categorie) {
+        this(valeursReelles, null, valeursNormalisees,categorie);
+    }
+    public Donnee(List<String> valeursReelles, List<Double> valeursNormalisees){
+        this(valeursReelles, null, valeursNormalisees,null);
+    }
+
     public String getValeurReelle(int i) {
         return valeursReelles.get(i);
     }

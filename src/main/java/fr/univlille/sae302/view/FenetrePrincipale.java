@@ -174,7 +174,7 @@ public class FenetrePrincipale  extends Stage {
                 formulaire.getChildren().add(champ);
             }
         }
-        Button ajouter = new Button("Ajouter une vue");
+        Button ajouter = new Button("Ajouter un point");
         ajouter.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent event) {

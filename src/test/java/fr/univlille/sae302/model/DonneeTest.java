@@ -2,36 +2,69 @@ package fr.univlille.sae302.model;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class DonneeTest {
+class DonneeTest {
+
+    private final List<String> reelles = List.of("1", "2");
+    private final List<Double> nums = List.of(1.0, 2.0);
+    private final List<Double> norms = List.of(0.1, 0.2);
+
     @Test
-    public void constructeurListeVideLeveException(){
-        assertThrows(IllegalAccessException.class, ()-> new Donnee(new ArrayList<>(), "a"));
+    void constructeurComplet() {
+        Donnee d = new Donnee(reelles, nums, norms, "A");
+        assertEquals("1", d.getValeurReelle(0));
+        assertEquals(0.2, d.getValeurNormalisee(1));
+        assertEquals(2.0, d.getValeursNumerisees(1));
+        assertEquals("A", d.getCategorie());
     }
+
     @Test
-    public void constructeurListeNullLeveException(){
-        assertThrows(NullPointerException.class, ()-> new Donnee(null, "a"));
+    void constructeurSansCategorie() {
+        Donnee d = new Donnee(reelles, nums, norms);
+        assertNull(d.getCategorie());
     }
+
     @Test
-    public void getValeurRetourneLaBonneValeur(){
-        Donnee donnee = new Donnee(List.of(1.5,2.5,3.5), "a");
-        assertEquals(1.5, donnee.getValeur(0));
-        assertEquals(2.5, donnee.getValeur(1));
-        assertEquals(3.5, donnee.getValeur(2));
+    void setCategorie() {
+        Donnee d = new Donnee(reelles, nums, norms);
+        d.setCategorie("B");
+        assertEquals("B", d.getCategorie());
     }
+
     @Test
-    public void nouveauPointACategorieNull(){
-        Donnee donnee = new Donnee(List.of(1.5,2.5,3.5));
-        assertNull(donnee.getCategorie());
+    void valeursNullOuVidesRefusees() {
+        assertThrows(IllegalArgumentException.class, () -> new Donnee(null, nums, norms, "A"));
+        assertThrows(IllegalArgumentException.class, () -> new Donnee(List.of(), nums, norms, "A"));
     }
+
     @Test
-    public void setCategorieFonctionne(){
-        Donnee donnee = new Donnee(List.of(1.0,2.0));
-        donnee.setCategorie("setosa");
-        assertEquals("setosa", donnee.getCategorie());
+    void normaliseesDeMauvaiseTailleRefusees() {
+        assertThrows(IllegalArgumentException.class, () -> new Donnee(reelles, nums, List.of(0.1), "A"));
+        assertThrows(IllegalArgumentException.class, () -> new Donnee(reelles, nums, null, "A"));
+    }
+
+    @Test
+    void listesNonModifiables() {
+        Donnee d = new Donnee(reelles, nums, norms, "A");
+        assertThrows(UnsupportedOperationException.class, () -> d.getValeursReelles().add("x"));
+        assertThrows(UnsupportedOperationException.class, () -> d.getValeursNormalisees().add(0.5));
+    }
+
+    @Test
+    void copieDefensive() {
+        List<String> modifiable = new java.util.ArrayList<>(reelles);
+        Donnee d = new Donnee(modifiable, nums, norms, "A");
+        modifiable.add("3");
+        assertEquals(2, d.getValeursReelles().size());
+    }
+
+    @Test
+    void toStringContientValeursEtCategorie() {
+        String s = new Donnee(reelles, nums, norms, "A").toString();
+        assertTrue(s.contains("[1, 2]"));
+        assertTrue(s.contains("A"));
     }
 }

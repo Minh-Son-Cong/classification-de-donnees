@@ -1,75 +1,90 @@
 package fr.univlille.sae302.model;
 
+import java.util.ArrayList;
+import fr.univlille.sae302.model.knn.ClassifieurKnn;
+import fr.univlille.sae302.model.knn.DistanceEuclidienne;
 import fr.univlille.sae302.view.ObservateurNuagePoints;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class JeuDeDonneesTest {
+class JeuDeDonneesTest {
+
     private JeuDeDonnees jeu;
 
-    private class ClassifieurFixe implements Classifieur {
-        private String categorie;
-
-        ClassifieurFixe(String categorie) {
-            this.categorie = categorie;
-        }
-
-        @Override
-        public String classifier(Donnee d, JeuDeDonnees jeu) {
-            return categorie;
-        }
+    @BeforeEach
+    void init() {
+        jeu = jeu(donnee(0, 0, "A"), donnee(10, 10, "B"), donnee(1, 1, "A"));
     }
 
-    @BeforeEach
-    void setUp() {
-        List<Donnee> donnees = new ArrayList<>();
-        donnees.add(new Donnee(List.of(1.0, 2.0), "a"));
-        donnees.add(new Donnee(List.of(3.0, 4.0), "b"));
-        donnees.add(new Donnee(List.of(5.0, 6.0), "a")); // doublon de catégorie
-        jeu = new JeuDeDonnees(new ArrayList<>(List.of("x", "y")), donnees);
+    @Test
+    void getters() {
+        assertEquals(List.of("x", "y"), jeu.getNomsAttributs());
+        assertEquals(3, jeu.getDonnees().size());
+        assertEquals(2, jeu.getTypes().size());
+        assertTrue(jeu.getPointsAjoutes().isEmpty());
     }
 
     @Test
     void getCategoriesSansDoublons() {
-        List<String> cats = jeu.getCategories();
-        assertEquals(2, cats.size());
-        assertTrue(cats.contains("a"));
-        assertTrue(cats.contains("b"));
+        assertEquals(List.of("A", "B"), jeu.getCategories());
     }
 
     @Test
-    void ajouterPointVaDansPointsAjoutesMaisPasDansDonnees() {
-        jeu.ajouterPoint(List.of(7.0, 8.0), new ClassifieurFixe("a"));
+    void creerDonneeNumeriseEtNormalise() {
+        Donnee d = jeu.creerDonnee(List.of("5", "10"));
+        assertEquals(5.0, d.getValeursNumerisees(0));
+        assertEquals(0.5, d.getValeurNormalisee(0), 1e-9);
+        assertEquals(1.0, d.getValeurNormalisee(1), 1e-9);
+        assertNull(d.getCategorie());
+    }
 
+    @Test
+    void creerDonneeMauvaisNombreDeValeurs() {
+        assertThrows(IllegalArgumentException.class, () -> jeu.creerDonnee(List.of("5")));
+    }
+
+    @Test
+    void creerDonneeValeurInvalide() {
+        assertThrows(IllegalArgumentException.class, () -> jeu.creerDonnee(List.of("abc", "5")));
+    }
+
+    @Test
+    void ajouterPointClassifieEtStocke() {
+        jeu.ajouterPoint(List.of("1", "1"), new ClassifieurKnn(1, new DistanceEuclidienne()));
         assertEquals(1, jeu.getPointsAjoutes().size());
-        assertEquals(3, jeu.getDonnees().size());
+        assertEquals("A", jeu.getPointsAjoutes().get(0).getCategorie());
+        assertEquals(3, jeu.getDonnees().size(), "le point ajouté ne doit pas entrer dans les données d'apprentissage");
     }
 
     @Test
-    void ajouterPointAppelleLesObservateurs() {
-        int[] compteur = {0};
-        ObservateurNuagePoints obs = () -> compteur[0]++;
+    void ajouterPointNotifieLesObservateurs() {
+        int[] appels = {0};
+        ObservateurNuagePoints obs = new ObservateurNuagePoints() {
+            @Override
+            public void update() { appels[0]++; }
+        };
         jeu.add(obs);
+        jeu.ajouterPoint(List.of("1", "1"), (d, j) -> "A");
+        assertEquals(1, appels[0]);
 
-        jeu.ajouterPoint(List.of(7.0, 8.0), new ClassifieurFixe("a"));
-
-        assertEquals(1, compteur[0]);
-    }
-
-    @Test
-    void apresRemoveObservateurNestPlusAppele() {
-        int[] compteur = {0};
-        ObservateurNuagePoints obs = () -> compteur[0]++;
-        jeu.add(obs);
         jeu.remove(obs);
+        jeu.ajouterPoint(List.of("2", "2"), (d, j) -> "A");
+        assertEquals(1, appels[0], "un observateur retiré ne doit plus être notifié");
+    }
 
-        jeu.ajouterPoint(List.of(7.0, 8.0), new ClassifieurFixe("a"));
+    // --- Helper : Donnee 2D (valeurs numérisées = normalisées = x, y) ---
+    private static Donnee donnee(double x, double y, String categorie) {
+        List<Double> valeurs = List.of(x, y);
+        return new Donnee(List.of(String.valueOf(x), String.valueOf(y)), valeurs, valeurs, categorie);
+    }
 
-        assertEquals(0, compteur[0]);
+    // --- Helper : JeuDeDonnees 2D à partir de Donnee ---
+    private static JeuDeDonnees jeu(Donnee... donnees) {
+        List<TypeColonne> types = List.of(new ColonneNumerique(0, 10), new ColonneNumerique(0, 10));
+        return new JeuDeDonnees(List.of("x", "y"), types, new ArrayList<>(List.of(donnees)));
     }
 }
